@@ -42,7 +42,7 @@ export function HowToDialog({ open, onConfirm, onCancel }: Props) {
           <li><span className="n display">1</span><span>국기와 나라 이름을 보고 <b>수도</b>를 입력하세요. <b>한글·영어</b> 모두 정답이에요.</span></li>
           <li><span className="n display">2</span><span>맞히면 <b>입국 도장</b>을 하나 받아요. 받은 도장 수가 점수예요.</span></li>
           <li><span className="n display">3</span><span>목숨은 <b>3개</b>. 세 번 틀리면 여행이 끝나요.</span></li>
-          <li><span className="n display">4</span><span>막히면 <b>초성 힌트</b>, 그래도 모르겠으면 <b>첫 글자</b>까지(무료)! 초성 힌트는 한 게임에 5번 쓸 수 있어요.</span></li>
+          <li><span className="n display">4</span><span>막히면 <b>초성 힌트</b>, 그래도 모르겠으면 <b>첫 글자</b>까지(무료)! 초성 힌트는 한 게임에 7번 쓸 수 있어요.</span></li>
           <li><span className="n display">5</span><span>쉬운 나라부터 점점 어려워져요. 명예의 전당에 도전하세요!</span></li>
         </ol>
         <label className="howto-skip">

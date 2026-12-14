@@ -10,9 +10,9 @@ const start = (): GameState => initialState(list);
 const answer = (s: GameState) => s.deck[s.index].capitalKo[0];
 
 describe('gameReducer', () => {
-  it('starts with 3 lives, 5 hints, score 0, asking', () => {
+  it('starts with 3 lives, 7 hints, score 0, asking', () => {
     const s = start();
-    expect(s).toMatchObject({ score: 0, lives: 3, hintsLeft: 5, hintLevel: 0, phase: 'asking', index: 0 });
+    expect(s).toMatchObject({ score: 0, lives: 3, hintsLeft: 7, hintLevel: 0, phase: 'asking', index: 0 });
   });
   it('correct answer increments score', () => {
     const s = start();

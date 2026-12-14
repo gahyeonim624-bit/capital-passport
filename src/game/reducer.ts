@@ -3,7 +3,7 @@ import { isCorrect } from './text';
 import type { Country } from './types';
 
 export const MAX_LIVES = 3;
-export const MAX_HINTS = 5;
+export const MAX_HINTS = 7;
 
 export interface GameState {
   deck: Country[];
