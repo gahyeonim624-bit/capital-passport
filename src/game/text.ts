@@ -11,7 +11,7 @@ export function normalize(s: string): string {
     .replace(/[̀-ͯ]/g, '')
     .normalize('NFC')
     .toLowerCase()
-    .replace(/[\s\-.'’`]/g, '');
+    .replace(/[\s\-.,'’ʻ`]/g, '');
 }
 
 export function toChoseong(s: string): string {
