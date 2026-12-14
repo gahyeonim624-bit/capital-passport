@@ -1,0 +1,35 @@
+import type { Country } from './types';
+
+const CHOSEONG = [
+  'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ',
+  'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ',
+];
+
+export function normalize(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[\s\-.'’`]/g, '');
+}
+
+export function toChoseong(s: string): string {
+  return Array.from(s)
+    .map((ch) => {
+      const code = ch.charCodeAt(0);
+      if (code >= 0xac00 && code <= 0xd7a3) {
+        return CHOSEONG[Math.floor((code - 0xac00) / 588)];
+      }
+      return ch;
+    })
+    .join('');
+}
+
+export function isCorrect(input: string, country: Country): boolean {
+  const answer = normalize(input);
+  if (!answer) return false;
+  return [...country.capitalKo, ...country.capitalEn].some(
+    (c) => normalize(c) === answer,
+  );
+}
