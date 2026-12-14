@@ -21,11 +21,11 @@ npm test
 ### 1. Supabase (랭킹 저장)
 1. https://supabase.com 가입 → **New project** (Free 플랜, 지역은 Northeast Asia (Seoul) 추천)
 2. 왼쪽 **SQL Editor** → `supabase/schema.sql` 내용 붙여넣기 → **Run**
-3. **Project Settings → API** 에서 `Project URL` 과 `anon public` 키 복사
+3. **Project Settings → API** 에서 `Project URL` 과 Publishable key (또는 `anon public` 키) 복사
 4. `.env.local` 에 입력
    ```
    VITE_SUPABASE_URL=...
-   VITE_SUPABASE_ANON_KEY=...
+   VITE_SUPABASE_PUBLISHABLE_KEY=...
    ```
    anon 키는 브라우저에 공개되는 용도의 키라 웹에 들어가도 괜찮습니다. 쓰기 권한은 SQL의 RLS 정책(조회·등록만 허용)으로 제한됩니다.
 
@@ -37,7 +37,7 @@ gh repo create capital-quiz --public --source=. --push
 ### 3. Vercel (웹 호스팅)
 1. https://vercel.com 가입 (GitHub 계정으로) → **Add New → Project** → 위 저장소 Import
 2. Framework: Vite (자동 인식)
-3. **Environment Variables** 에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 추가 → **Deploy**
+3. **Environment Variables** 에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` 추가 → **Deploy**
 4. 이후 `git push` 할 때마다 자동 배포
 
 ## 참고
