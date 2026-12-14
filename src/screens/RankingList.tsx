@@ -32,8 +32,11 @@ export function RankingList({ reloadKey = 0, highlightName }: Props) {
       {rows.map((r, i) => {
         const me = !!highlightName && r.nickname.toLowerCase() === highlightName.toLowerCase();
         return (
-          <li key={r.id} className={me ? 'me' : undefined}>
-            <span className="num display">{ranks[i]}</span>
+          <li key={r.id} className={[me ? 'me' : '', ranks[i] <= 3 ? `podium podium--${ranks[i]}` : ''].join(' ').trim() || undefined}>
+            <span className="num display">
+              {ranks[i] <= 3 && <span className="sr-only">{['금', '은', '동'][ranks[i] - 1]}메달 </span>}
+              {ranks[i]}
+            </span>
             <span className="name">{r.nickname}</span>
             <span className="date">{dateFmt.format(new Date(r.created_at))}</span>
             <span className="display">{r.score}</span>
