@@ -122,6 +122,7 @@ button, input { font: inherit; }
 .stage-badge { font-family: 'Black Han Sans', sans-serif; font-size: 15px; letter-spacing: 0.05em; color: var(--cover); background: var(--quiz); padding: 3px 10px; border-radius: 6px; }
 .tiles { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; min-height: 44px; }
 .tile { width: 42px; height: 42px; border-radius: 9px; background: var(--cover); color: var(--quiz); font-family: 'Black Han Sans', sans-serif; font-size: 24px; display: flex; align-items: center; justify-content: center; animation: flip-in 0.3s ease-out both; }
+.multi-badge { font-size: 13px; font-weight: 700; color: var(--cover); background: rgba(255, 210, 63, 0.45); border-radius: 999px; padding: 4px 12px; }
 .tile--open { background: var(--quiz); color: var(--cover); }
 .tile--gap { width: 12px; background: transparent; }
 @keyframes flip-in { from { transform: rotateX(90deg); opacity: 0; } to { transform: none; opacity: 1; } }

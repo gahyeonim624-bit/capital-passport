@@ -25,7 +25,7 @@ const ROWS: Row[] = [
   ['eg', '이집트', 'Egypt', '카이로', 'Cairo', 1],
   ['gr', '그리스', 'Greece', '아테네', 'Athens|Athina', 1],
   ['pt', '포르투갈', 'Portugal', '리스본', 'Lisbon|Lisboa', 1],
-  ['nl', '네덜란드', 'Netherlands', '암스테르담', 'Amsterdam', 1],
+  ['nl', '네덜란드', 'Netherlands', '암스테르담|헤이그', 'Amsterdam|The Hague|Den Haag|Hague', 1],
   ['mx', '멕시코', 'Mexico', '멕시코시티', 'Mexico City', 1],
   ['br', '브라질', 'Brazil', '브라질리아', 'Brasília|Brasilia', 1],
   ['ar', '아르헨티나', 'Argentina', '부에노스아이레스', 'Buenos Aires', 1],
@@ -210,6 +210,17 @@ const ROWS: Row[] = [
   ['fm', '미크로네시아', 'Micronesia', '팔리키르', 'Palikir', 4],
 ];
 
+// 수도가 여러 곳인 나라 (표기 차이·옛 수도는 제외). 첫 번째가 대표 수도이자 힌트 기준.
+const MULTI: Record<string, string[]> = {
+  za: ['프리토리아', '케이프타운', '블룸폰테인'], // 행정 · 입법 · 사법
+  bo: ['수크레', '라파스'], // 헌법상 수도 · 정부 소재지
+  nl: ['암스테르담', '헤이그'], // 헌법상 수도 · 정부 소재지
+  my: ['쿠알라룸푸르', '푸트라자야'], // 수도 · 행정 도시
+  lk: ['스리자야와르데네푸라코테', '콜롬보'], // 입법 수도 · 상업 수도
+  ci: ['야무수크로', '아비장'], // 공식 수도 · 경제 수도
+  sz: ['음바바네', '로밤바'], // 행정 수도 · 왕실·입법 수도
+};
+
 export const COUNTRIES: Country[] = ROWS.map(([code, nameKo, nameEn, ko, en, tier]) => ({
   code,
   nameKo,
@@ -217,4 +228,5 @@ export const COUNTRIES: Country[] = ROWS.map(([code, nameKo, nameEn, ko, en, tie
   capitalKo: ko.split('|'),
   capitalEn: en.split('|'),
   tier,
+  ...(MULTI[code] ? { multi: MULTI[code] } : {}),
 }));

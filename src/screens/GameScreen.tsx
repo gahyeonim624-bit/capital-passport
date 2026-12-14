@@ -64,7 +64,9 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
   const asking = state.phase === 'asking';
   const misses = MAX_LIVES - state.lives;
   const number = state.score + misses + (asking ? 1 : 0);
-  const capitalLabel = `${country.capitalKo[0]} (${country.capitalEn[0]})`;
+  const capitalLabel = country.multi
+    ? country.multi.join(' · ')
+    : `${country.capitalKo[0]} (${country.capitalEn[0]})`;
   const hint = state.hintLevel === 2 ? firstLetterHint(country.capitalKo[0]) : toChoseong(country.capitalKo[0]);
 
   return (
@@ -87,7 +89,11 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
         <span className="caps">VISA No. {String(number).padStart(3, '0')}</span>
         <Flag key={country.code} code={country.code} name={country.nameKo} />
         <span className="country display">{country.nameKo}</span>
-        <span style={{ fontSize: 14, color: 'var(--ink-soft)' }}>이 나라의 수도는?</span>
+        {country.multi ? (
+          <span className="multi-badge">수도 {country.multi.length}곳 · 하나만 맞혀도 정답</span>
+        ) : (
+          <span style={{ fontSize: 14, color: 'var(--ink-soft)' }}>이 나라의 수도는?</span>
+        )}
         {state.phase === 'correct' && (
           <div className="verdict verdict--ok">
             <EntryStamp ok />
