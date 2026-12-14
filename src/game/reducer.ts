@@ -52,8 +52,11 @@ export function gameReducer(s: GameState, a: Action): GameState {
     case 'giveUp':
       return s.phase === 'asking' ? miss(s, '') : s;
     case 'hint':
-      if (s.phase !== 'asking' || s.hintLevel >= 2 || s.hintsLeft <= 0) return s;
-      return { ...s, hintsLeft: s.hintsLeft - 1, hintLevel: s.hintLevel === 0 ? 1 : 2 };
+      if (s.phase !== 'asking' || s.hintLevel >= 2) return s;
+      // 첫 글자 힌트(초성 다음 단계)는 무료
+      if (s.hintLevel === 1) return { ...s, hintLevel: 2 };
+      if (s.hintsLeft <= 0) return s;
+      return { ...s, hintsLeft: s.hintsLeft - 1, hintLevel: 1 };
     case 'next': {
       if (s.phase !== 'correct' && s.phase !== 'wrong') return s;
       const base = { ...s, hintLevel: 0 as const, phase: 'asking' as const, lastAnswer: undefined };

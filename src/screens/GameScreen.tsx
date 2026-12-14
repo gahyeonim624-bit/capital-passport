@@ -136,10 +136,10 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
         <button
           type="button"
           className="btn btn--outline"
-          disabled={!asking || state.hintLevel >= 2 || state.hintsLeft <= 0}
+          disabled={!asking || state.hintLevel >= 2 || (state.hintLevel === 0 && state.hintsLeft <= 0)}
           onClick={() => { dispatch({ type: 'hint' }); inputRef.current?.focus(); }}
         >
-          {['초성 힌트', '첫 글자 보기', '힌트'][state.hintLevel]} {state.hintsLeft}개 남음
+          {state.hintLevel === 1 ? '첫 글자 보기 (무료)' : `${state.hintLevel === 0 ? '초성 힌트' : '힌트'} ${state.hintsLeft}개 남음`}
         </button>
         <button type="button" className="btn btn--ghost" disabled={!asking} onClick={() => dispatch({ type: 'giveUp' })}>
           모르겠어요

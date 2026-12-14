@@ -38,12 +38,16 @@ describe('gameReducer', () => {
     const h1 = gameReducer(start(), { type: 'hint' });
     expect(h1).toMatchObject({ hintsLeft: MAX_HINTS - 1, hintLevel: 1 });
     const h2 = gameReducer(h1, { type: 'hint' });
-    expect(h2).toMatchObject({ hintsLeft: MAX_HINTS - 2, hintLevel: 2 });
+    expect(h2).toMatchObject({ hintsLeft: MAX_HINTS - 1, hintLevel: 2 }); // 첫 글자는 무료
     expect(gameReducer(h2, { type: 'hint' })).toBe(h2);
   });
-  it('first-letter hint needs a hint left', () => {
+  it('first-letter hint is free even with no hints left', () => {
     const h1 = { ...gameReducer(start(), { type: 'hint' }), hintsLeft: 0 };
-    expect(gameReducer(h1, { type: 'hint' })).toBe(h1);
+    expect(gameReducer(h1, { type: 'hint' })).toMatchObject({ hintsLeft: 0, hintLevel: 2 });
+  });
+  it('choseong hint needs a hint left', () => {
+    const s = { ...start(), hintsLeft: 0 };
+    expect(gameReducer(s, { type: 'hint' })).toBe(s);
   });
   it('no hints left means hint is ignored', () => {
     const s = { ...start(), hintsLeft: 0 };
