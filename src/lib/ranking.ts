@@ -46,7 +46,7 @@ export async function claimNickname(nickname: string): Promise<ClaimResult> {
 export interface SubmitResult {
   /** 이 닉네임의 최고 기록 */
   best: number;
-  /** 최고 기록 기준 순위 (목록 순서와 같음) */
+  /** 최고 기록 기준 순위 (같은 점수는 공동 등수) */
   rank: number;
   /** 이번 판으로 최고 기록이 갱신되었는지 */
   improved: boolean;

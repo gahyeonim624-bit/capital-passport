@@ -20,7 +20,7 @@ npm test
 
 ### 1. Supabase (랭킹 저장)
 1. https://supabase.com 가입 → **New project** (Free 플랜, 지역은 Northeast Asia (Seoul) 추천)
-2. 왼쪽 **SQL Editor** → `supabase/schema.sql` 내용 붙여넣기 → **Run**, 이어서 `supabase/002_unique_nickname.sql` 도 **Run** (닉네임 중복 방지·닉네임당 최고 기록 1개)
+2. 왼쪽 **SQL Editor** → `supabase/schema.sql` 내용 붙여넣기 → **Run**, 이어서 `supabase/002_unique_nickname.sql`, `supabase/003_tied_rank.sql` 도 차례로 **Run** (닉네임 중복 방지·닉네임당 최고 기록 1개·공동 등수)
 3. **Project Settings → API** 에서 `Project URL` 과 Publishable key (또는 `anon public` 키) 복사
 4. `.env.local` 에 입력
    ```

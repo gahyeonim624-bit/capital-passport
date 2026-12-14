@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tiedRanks } from '../lib/rank';
 import { fetchTop, rankingEnabled, type ScoreRow } from '../lib/ranking';
 
 interface Props {
@@ -25,13 +26,14 @@ export function RankingList({ reloadKey = 0, highlightName }: Props) {
   if (rows === null) return <p className="rank-msg">순위를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>;
   if (rows.length === 0) return <p className="rank-msg">아직 기록이 없어요. 첫 번째 여행자가 되어 보세요!</p>;
 
+  const ranks = tiedRanks(rows.map((r) => r.score));
   return (
     <ol className="rank-list">
       {rows.map((r, i) => {
         const me = !!highlightName && r.nickname.toLowerCase() === highlightName.toLowerCase();
         return (
           <li key={r.id} className={me ? 'me' : undefined}>
-            <span className="num display">{i + 1}</span>
+            <span className="num display">{ranks[i]}</span>
             <span className="name">{r.nickname}</span>
             <span className="date">{dateFmt.format(new Date(r.created_at))}</span>
             <span className="display">{r.score}</span>
