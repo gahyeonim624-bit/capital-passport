@@ -23,7 +23,6 @@
 body { margin: 0; min-height: 100vh; min-height: 100dvh; }
 button, input { font: inherit; }
 
-.serif { font-family: 'Gowun Batang', serif; font-weight: 700; }
 .display { font-family: 'Black Han Sans', 'Noto Sans KR', sans-serif; font-weight: 400; letter-spacing: 0.01em; }
 .caps { font-size: 12px; letter-spacing: 0.25em; color: var(--ink-mute); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -78,7 +77,7 @@ button, input { font: inherit; }
 .btn--quiz { background: var(--quiz); color: var(--cover-dark); font-family: 'Black Han Sans', sans-serif; font-weight: 400; font-size: 20px; }
 .btn--outline { background: transparent; border: 1.5px solid var(--ink); color: var(--ink); }
 .btn--ghost { background: transparent; border: 1.5px solid var(--dash); color: var(--ink-soft); }
-.btn--link { background: transparent; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.btn--link { background: transparent; color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: 4px; }
 .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .field:focus-visible { outline: none; border-bottom-width: 3px; }
 
