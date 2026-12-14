@@ -1,0 +1,149 @@
+import { useEffect, useReducer, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { COUNTRIES } from '../game/countries';
+import { MAX_LIVES, gameReducer, initialState } from '../game/reducer';
+import { toChoseong } from '../game/text';
+import type { Tier } from '../game/types';
+import { Lives } from './Icons';
+
+const TIER_LABEL: Record<Tier, string> = { 1: '쉬움', 2: '보통', 3: '어려움', 4: '매우 어려움' };
+const CORRECT_DELAY = 700;
+const WRONG_DELAY = 1500;
+
+function Flag({ code, name }: { code: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <img
+      className="flag"
+      src={`https://flagcdn.com/w320/${code}.png`}
+      alt={`${name} 국기`}
+      width={200}
+      height={133}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
+  const [state, dispatch] = useReducer(gameReducer, COUNTRIES, (c) => initialState(c));
+  const [input, setInput] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const country = state.deck[state.index];
+
+  useEffect(() => {
+    if (state.phase === 'correct' || state.phase === 'wrong') {
+      const t = setTimeout(() => {
+        setInput('');
+        dispatch({ type: 'next' });
+      }, state.phase === 'correct' ? CORRECT_DELAY : WRONG_DELAY);
+      return () => clearTimeout(t);
+    }
+    if (state.phase === 'over') {
+      const t = setTimeout(() => onOver(state.score), WRONG_DELAY);
+      return () => clearTimeout(t);
+    }
+    inputRef.current?.focus();
+  }, [state.phase, state.index, state.score, onOver]);
+
+  // 다음 나라 국기를 미리 받아 둔다
+  useEffect(() => {
+    const next = state.deck[state.index + 1];
+    if (next) new Image().src = `https://flagcdn.com/w320/${next.code}.png`;
+  }, [state.deck, state.index]);
+
+  const submit = () => dispatch({ type: 'submit', input });
+  const onFormSubmit = (e: FormEvent) => { e.preventDefault(); submit(); };
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (e.nativeEvent.isComposing) return; // 한글 조합 중 Enter는 무시
+    submit();
+  };
+
+  const asking = state.phase === 'asking';
+  const misses = MAX_LIVES - state.lives;
+  const number = state.score + misses + (asking ? 1 : 0);
+  const capitalLabel = `${country.capitalKo[0]} (${country.capitalEn[0]})`;
+  const hint = toChoseong(country.capitalKo[0]);
+
+  return (
+    <main className="screen">
+      <div className="game-top">
+        <div className="game-score">
+          <span className="display" aria-label={`점수 ${state.score}`}>{state.score}</span>
+          <span className="caps">STAMPS</span>
+        </div>
+        <Lives lives={state.lives} max={MAX_LIVES} />
+      </div>
+
+      <div className="stage">
+        <span>{number}번째 문제</span>
+        <span className="stage-badge">STAGE {country.tier} · {TIER_LABEL[country.tier]}</span>
+      </div>
+
+      <section className="visa" aria-live="polite">
+        <span className="caps">VISA No. {String(number).padStart(3, '0')}</span>
+        <Flag key={country.code} code={country.code} name={country.nameKo} />
+        <span className="country display">{country.nameKo}</span>
+        <span style={{ fontSize: 14, color: 'var(--ink-soft)' }}>이 나라의 수도는?</span>
+        {state.phase === 'correct' && (
+          <div className="verdict verdict--ok">
+            <div className="verdict-mark"><span className="display">정답! 입국 허가</span><span>{capitalLabel}</span></div>
+          </div>
+        )}
+        {(state.phase === 'wrong' || state.phase === 'over') && (
+          <div className="verdict verdict--bad">
+            <div className="verdict-mark">
+              <span className="display">{state.phase === 'over' ? 'GAME OVER' : '땡! 입국 거절'}</span>
+              <span>정답: {capitalLabel}</span>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <div className="tiles" aria-live="polite">
+        {state.hintShown && asking && (
+          <>
+            <span className="sr-only">초성 힌트 {hint}</span>
+            {Array.from(hint).map((ch, i) =>
+              ch === ' '
+                ? <span key={i} className="tile tile--gap" aria-hidden="true" />
+                : <span key={i} className="tile" aria-hidden="true" style={{ animationDelay: `${i * 80}ms` }}>{ch}</span>,
+            )}
+          </>
+        )}
+      </div>
+
+      <form className="answer-form" onSubmit={onFormSubmit}>
+        <label htmlFor="answer" className="sr-only">수도 입력 (한글/영어)</label>
+        <input
+          id="answer"
+          ref={inputRef}
+          className="field"
+          value={input}
+          disabled={!asking}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          placeholder="정답 입력 (한글/영어)"
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={onKeyDown}
+        />
+        <button type="submit" className="btn btn--quiz" disabled={!asking || !input.trim()}>정답!</button>
+      </form>
+      <div className="row">
+        <button
+          type="button"
+          className="btn btn--outline"
+          disabled={!asking || state.hintShown || state.hintsLeft <= 0}
+          onClick={() => { dispatch({ type: 'hint' }); inputRef.current?.focus(); }}
+        >
+          초성 힌트 ({state.hintsLeft})
+        </button>
+        <button type="button" className="btn btn--ghost" disabled={!asking} onClick={() => dispatch({ type: 'giveUp' })}>
+          모르겠어요
+        </button>
+      </div>
+    </main>
+  );
+}

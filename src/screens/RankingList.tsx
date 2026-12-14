@@ -1,0 +1,41 @@
+import { useEffect, useState } from 'react';
+import { fetchTop, rankingEnabled, type ScoreRow } from '../lib/ranking';
+
+interface Props {
+  /** 바꾸면 목록을 다시 불러온다 (점수 등록 직후 등) */
+  reloadKey?: number;
+  highlight?: { nickname: string; score: number };
+}
+
+export function RankingList({ reloadKey = 0, highlight }: Props) {
+  const [rows, setRows] = useState<ScoreRow[] | null | 'loading'>('loading');
+
+  useEffect(() => {
+    let alive = true;
+    setRows('loading');
+    fetchTop(50).then((r) => { if (alive) setRows(r); });
+    return () => { alive = false; };
+  }, [reloadKey]);
+
+  if (!rankingEnabled) return <p className="rank-msg">랭킹 서버가 아직 연결되지 않았어요.</p>;
+  if (rows === 'loading') return <p className="rank-msg">순위를 불러오는 중…</p>;
+  if (rows === null) return <p className="rank-msg">순위를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>;
+  if (rows.length === 0) return <p className="rank-msg">아직 기록이 없어요. 첫 번째 여행자가 되어 보세요!</p>;
+
+  let marked = false;
+  return (
+    <ol className="rank-list">
+      {rows.map((r, i) => {
+        const me = !marked && !!highlight && r.nickname === highlight.nickname && r.score === highlight.score;
+        if (me) marked = true;
+        return (
+          <li key={`${r.created_at}-${i}`} className={me ? 'me' : undefined}>
+            <span className="num display">{i + 1}</span>
+            <span className="name">{r.nickname}</span>
+            <span className="display">{r.score}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

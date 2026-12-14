@@ -1,32 +1,45 @@
-# React + TypeScript + Vite
+# 수도 여권 퀴즈쇼
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+국기와 나라 이름을 보고 수도를 맞히는 웹 게임입니다.
 
-Currently, two official plugins are available:
+- 쉬운 나라부터 점점 어려운 나라로 출제 (196개국, 난이도 4단계)
+- 정답은 한글·영어 모두 인정 (띄어쓰기·대소문자·악센트 무시)
+- 목숨 3개, 초성 힌트 3번
+- Supabase 랭킹 (상위 50명)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 로컬 실행
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env.local   # Supabase 값 입력
+npm run dev
+npm test
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## 배포 (무료)
+
+### 1. Supabase (랭킹 저장)
+1. https://supabase.com 가입 → **New project** (Free 플랜, 지역은 Northeast Asia (Seoul) 추천)
+2. 왼쪽 **SQL Editor** → `supabase/schema.sql` 내용 붙여넣기 → **Run**
+3. **Project Settings → API** 에서 `Project URL` 과 `anon public` 키 복사
+4. `.env.local` 에 입력
+   ```
+   VITE_SUPABASE_URL=...
+   VITE_SUPABASE_ANON_KEY=...
+   ```
+   anon 키는 브라우저에 공개되는 용도의 키라 웹에 들어가도 괜찮습니다. 쓰기 권한은 SQL의 RLS 정책(조회·등록만 허용)으로 제한됩니다.
+
+### 2. GitHub
+```bash
+gh repo create capital-quiz --public --source=. --push
+```
+
+### 3. Vercel (웹 호스팅)
+1. https://vercel.com 가입 (GitHub 계정으로) → **Add New → Project** → 위 저장소 Import
+2. Framework: Vite (자동 인식)
+3. **Environment Variables** 에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 추가 → **Deploy**
+4. 이후 `git push` 할 때마다 자동 배포
+
+## 참고
+- 국기 이미지: https://flagcdn.com
+- 점수는 브라우저에서 계산하므로 조작을 완전히 막을 수는 없습니다 (닉네임 2~12자, 점수 0~500 제약만 DB에서 검사).

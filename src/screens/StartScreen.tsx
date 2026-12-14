@@ -1,0 +1,63 @@
+import { useState, type FormEvent } from 'react';
+import { Globe } from './Icons';
+
+export const NICK_KEY = 'capital-quiz:nickname';
+
+export function validateNickname(raw: string): string | null {
+  const n = raw.trim();
+  if (n.length < 2 || n.length > 12) return '닉네임은 2~12자로 입력해 주세요';
+  return null;
+}
+
+interface Props {
+  onStart: (nickname: string) => void;
+  onRanking: () => void;
+}
+
+export function StartScreen({ onStart, onRanking }: Props) {
+  const [nickname, setNickname] = useState(() => localStorage.getItem(NICK_KEY) ?? '');
+  const [error, setError] = useState('');
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const err = validateNickname(nickname);
+    if (err) {
+      setError(err);
+      return;
+    }
+    const n = nickname.trim();
+    localStorage.setItem(NICK_KEY, n);
+    onStart(n);
+  };
+
+  return (
+    <main className="screen screen--cover">
+      <div className="cover-head">
+        <span className="caps" style={{ color: 'var(--quiz)' }}>CAPITAL QUIZ · PASSPORT</span>
+        <Globe />
+        <h1 className="display" style={{ fontSize: 52, lineHeight: 1.05 }}>수도 여권<br />퀴즈쇼</h1>
+        <p>세 번 틀리기 전까지 몇 나라나 입국할 수 있을까?<br />수도를 맞히면 여권에 도장이 찍혀요</p>
+      </div>
+      <form className="cover-form" onSubmit={submit} noValidate>
+        <label htmlFor="nickname">여권 이름 (닉네임)</label>
+        <input
+          id="nickname"
+          className="field field--cover"
+          value={nickname}
+          maxLength={12}
+          autoComplete="nickname"
+          placeholder="2~12자"
+          onChange={(e) => { setNickname(e.target.value); setError(''); }}
+        />
+        <span className="error" role="alert">{error}</span>
+        <button type="submit" className="btn btn--quiz">도전 시작</button>
+        <button type="button" className="btn btn--link" onClick={onRanking}>여행자 순위 보기</button>
+      </form>
+      <ul className="cover-rules">
+        <li>목숨 3개 · 3번 틀리면 여행 끝</li>
+        <li>초성 힌트 3번 · 쉬운 나라부터 점점 어렵게</li>
+        <li>정답은 한글·영어 모두 가능</li>
+      </ul>
+    </main>
+  );
+}
