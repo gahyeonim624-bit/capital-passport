@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { HOWTO_SKIP_KEY, HowToDialog } from './HowToDialog';
 import { Globe } from './Icons';
+import { claimNickname } from '../lib/ranking';
 
 export const NICK_KEY = 'capital-quiz:nickname';
 
@@ -19,14 +20,28 @@ export function StartScreen({ onStart, onRanking }: Props) {
   const [nickname, setNickname] = useState(() => localStorage.getItem(NICK_KEY) ?? '');
   const [error, setError] = useState('');
   const [howto, setHowto] = useState(false);
+  const [checking, setChecking] = useState(false);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (checking) return;
     const err = validateNickname(nickname);
     if (err) {
       setError(err);
       return;
     }
+    setChecking(true);
+    const claim = await claimNickname(nickname);
+    setChecking(false);
+    if (claim === 'taken') {
+      setError('이미 다른 사람이 쓰고 있는 닉네임이에요');
+      return;
+    }
+    if (claim === 'invalid') {
+      setError('쓸 수 없는 닉네임이에요');
+      return;
+    }
+    // 'error'(서버 연결 실패)면 게임은 할 수 있게 둔다. 랭킹 등록은 결과 화면에서 실패로 표시된다.
     localStorage.setItem(NICK_KEY, nickname.trim());
     if (localStorage.getItem(HOWTO_SKIP_KEY)) onStart(nickname.trim());
     else setHowto(true);
@@ -52,7 +67,7 @@ export function StartScreen({ onStart, onRanking }: Props) {
           onChange={(e) => { setNickname(e.target.value); setError(''); }}
         />
         <span className="error" role="alert">{error}</span>
-        <button type="submit" className="btn btn--quiz">도전 시작</button>
+        <button type="submit" className="btn btn--quiz" disabled={checking}>{checking ? '닉네임 확인 중…' : '도전 시작'}</button>
         <button type="button" className="btn btn--link" onClick={onRanking}>여행자 순위 보기</button>
       </form>
       <ul className="cover-rules">

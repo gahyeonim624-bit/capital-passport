@@ -14,25 +14,53 @@ const client: SupabaseClient | null = url && key ? createClient(url, key) : null
 
 export const rankingEnabled = client !== null;
 
-/**
- * 점수를 등록하고 목록과 같은 기준의 순위를 돌려준다.
- * 순위 = 나보다 점수가 높은 기록 + 같은 점수인데 먼저 기록한 기록 + 1. 실패 시 null.
- */
-export async function submitScore(nickname: string, score: number): Promise<{ id: number; rank: number } | null> {
+const TOKEN_KEY = 'capital-quiz:player-token';
+
+/** 이 브라우저의 비밀 토큰. 닉네임의 주인을 확인하는 데 쓴다. */
+export function getPlayerToken(): string {
+  let t = localStorage.getItem(TOKEN_KEY);
+  if (!t) {
+    t = crypto.randomUUID();
+    localStorage.setItem(TOKEN_KEY, t);
+  }
+  return t;
+}
+
+export type ClaimResult = 'ok' | 'taken' | 'invalid' | 'error';
+
+/** 닉네임을 이 브라우저 것으로 등록하거나, 이미 내 것인지 확인한다. */
+export async function claimNickname(nickname: string): Promise<ClaimResult> {
+  if (!client) return 'error';
+  try {
+    const { data, error } = await client.rpc('claim_nickname', {
+      p_nickname: nickname.trim(),
+      p_token: getPlayerToken(),
+    });
+    if (error) return 'error';
+    return data === 'ok' || data === 'taken' || data === 'invalid' ? data : 'error';
+  } catch {
+    return 'error';
+  }
+}
+
+export interface SubmitResult {
+  /** 이 닉네임의 최고 기록 */
+  best: number;
+  /** 최고 기록 기준 순위 (목록 순서와 같음) */
+  rank: number;
+  /** 이번 판으로 최고 기록이 갱신되었는지 */
+  improved: boolean;
+}
+
+/** 점수를 등록한다. 닉네임마다 최고 기록 하나만 남는다. 실패 시 null. */
+export async function submitScore(nickname: string, score: number): Promise<SubmitResult | null> {
   if (!client) return null;
   try {
-    const { data: mine, error } = await client
-      .from('scores')
-      .insert({ nickname: nickname.trim(), score })
-      .select('id, created_at')
-      .single();
-    if (error || !mine) return null;
-    const { count, error: countError } = await client
-      .from('scores')
-      .select('id', { count: 'exact', head: true })
-      .or(`score.gt.${score},and(score.eq.${score},created_at.lt.${mine.created_at})`);
-    if (countError || count === null) return null;
-    return { id: mine.id, rank: count + 1 };
+    const { data, error } = await client
+      .rpc('submit_score', { p_nickname: nickname.trim(), p_token: getPlayerToken(), p_score: score })
+      .single<{ best: number; rank: number; improved: boolean }>();
+    if (error || !data) return null;
+    return { best: data.best, rank: Number(data.rank), improved: data.improved };
   } catch {
     return null;
   }

@@ -4,13 +4,13 @@ import { fetchTop, rankingEnabled, type ScoreRow } from '../lib/ranking';
 interface Props {
   /** 바꾸면 목록을 다시 불러온다 (점수 등록 직후 등) */
   reloadKey?: number;
-  /** 강조할 내 기록 id */
-  highlightId?: number;
+  /** 강조할 내 닉네임 (닉네임마다 한 줄) */
+  highlightName?: string;
 }
 
 const dateFmt = new Intl.DateTimeFormat('ko-KR', { month: 'numeric', day: 'numeric' });
 
-export function RankingList({ reloadKey = 0, highlightId }: Props) {
+export function RankingList({ reloadKey = 0, highlightName }: Props) {
   const [rows, setRows] = useState<ScoreRow[] | null | 'loading'>('loading');
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export function RankingList({ reloadKey = 0, highlightId }: Props) {
   return (
     <ol className="rank-list">
       {rows.map((r, i) => {
-        const me = r.id === highlightId;
+        const me = !!highlightName && r.nickname.toLowerCase() === highlightName.toLowerCase();
         return (
           <li key={r.id} className={me ? 'me' : undefined}>
             <span className="num display">{i + 1}</span>

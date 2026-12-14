@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { submitScore } from '../lib/ranking';
+import { submitScore, type SubmitResult } from '../lib/ranking';
 import { RankingList } from './RankingList';
 import { ScoreStamp } from './Stamps';
 
@@ -10,7 +10,7 @@ interface Props {
   onHome: () => void;
 }
 
-type Status = { kind: 'saving' } | { kind: 'saved'; id: number; rank: number } | { kind: 'failed' };
+type Status = { kind: 'saving' } | ({ kind: 'saved' } & SubmitResult) | { kind: 'failed' };
 
 export function ResultScreen({ nickname, score, onRestart, onHome }: Props) {
   const [status, setStatus] = useState<Status>({ kind: 'saving' });
@@ -21,7 +21,7 @@ export function ResultScreen({ nickname, score, onRestart, onHome }: Props) {
     if (sent.current) return; // StrictMode 이중 실행 방지
     sent.current = true;
     submitScore(nickname, score).then((r) => {
-      setStatus(r ? { kind: 'saved', id: r.id, rank: r.rank } : { kind: 'failed' });
+      setStatus(r ? { kind: 'saved', ...r } : { kind: 'failed' });
       setReloadKey((k) => k + 1);
     });
   }, [nickname, score]);
@@ -33,14 +33,15 @@ export function ResultScreen({ nickname, score, onRestart, onHome }: Props) {
         <ScoreStamp score={score} />
         <span className="result-rank" role="status">
           {status.kind === 'saving' && '기록을 등록하는 중…'}
-          {status.kind === 'saved' && <><b>{nickname}</b> 님은 전체 <b>{status.rank}위</b>예요</>}
+          {status.kind === 'saved' && status.improved && <>새 최고 기록! <b>{nickname}</b> 님은 전체 <b>{status.rank}위</b>예요</>}
+          {status.kind === 'saved' && !status.improved && <>최고 기록 <b>{status.best}점</b> · 전체 <b>{status.rank}위</b>예요</>}
           {status.kind === 'failed' && '랭킹 등록에 실패했어요'}
         </span>
       </div>
       <h2 className="rank-title display">명예의 전당</h2>
       {status.kind === 'saving'
         ? <p className="rank-msg">순위를 불러오는 중…</p>
-        : <RankingList reloadKey={reloadKey} highlightId={status.kind === 'saved' ? status.id : undefined} />}
+        : <RankingList reloadKey={reloadKey} highlightName={nickname} />}
       <div className="push-bottom">
         <button type="button" className="btn btn--quiz" onClick={onRestart}>다시 도전</button>
         <button type="button" className="btn btn--ghost" onClick={onHome}>처음으로</button>

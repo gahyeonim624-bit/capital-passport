@@ -20,7 +20,7 @@ npm test
 
 ### 1. Supabase (랭킹 저장)
 1. https://supabase.com 가입 → **New project** (Free 플랜, 지역은 Northeast Asia (Seoul) 추천)
-2. 왼쪽 **SQL Editor** → `supabase/schema.sql` 내용 붙여넣기 → **Run**
+2. 왼쪽 **SQL Editor** → `supabase/schema.sql` 내용 붙여넣기 → **Run**, 이어서 `supabase/002_unique_nickname.sql` 도 **Run** (닉네임 중복 방지·닉네임당 최고 기록 1개)
 3. **Project Settings → API** 에서 `Project URL` 과 Publishable key (또는 `anon public` 키) 복사
 4. `.env.local` 에 입력
    ```
@@ -42,4 +42,5 @@ gh repo create capital-quiz --public --source=. --push
 
 ## 참고
 - 국기 이미지: https://flagcdn.com
+- 닉네임 주인은 처음 그 닉네임을 쓴 브라우저입니다 (브라우저 저장소의 토큰). 브라우저 데이터를 지우거나 다른 기기에서는 같은 닉네임을 쓸 수 없습니다.
 - 점수는 브라우저에서 계산하므로 조작을 완전히 막을 수는 없습니다 (닉네임 2~12자, 점수 0~500 제약만 DB에서 검사).
