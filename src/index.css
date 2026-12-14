@@ -20,7 +20,7 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; }
 button, input { font: inherit; }
 
 .serif { font-family: 'Gowun Batang', serif; font-weight: 700; }
@@ -30,6 +30,7 @@ button, input { font: inherit; }
 
 .app {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -91,7 +92,9 @@ button, input { font: inherit; }
   color: var(--ink);
   background: transparent;
 }
-.field:focus { outline: none; border-bottom-color: var(--cover); }
+.field:focus { border-bottom-color: var(--cover); }
+.field:focus:not(:focus-visible) { outline: none; }
+.field--cover:focus { border-bottom-color: var(--quiz); }
 .field--cover { color: var(--gold-light); border-bottom-color: var(--gold); }
 .field--cover::placeholder { color: rgba(243, 234, 210, 0.5); }
 
@@ -144,7 +147,7 @@ button, input { font: inherit; }
   box-shadow: 0 2px 6px rgba(42, 36, 24, 0.2);
   background: #fff;
 }
-.country { font-size: 36px; line-height: 1.2; word-break: keep-all; }
+.country { font-size: clamp(24px, 8vw, 36px); line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; max-width: 100%; }
 
 .stamp {
   position: absolute;
@@ -219,6 +222,7 @@ button, input { font: inherit; }
 .rank-list li { display: flex; align-items: center; gap: 12px; padding: 9px 4px; border-bottom: 1px solid var(--bg); }
 .rank-list li.me { font-weight: 700; background: rgba(255, 210, 63, 0.3); }
 .rank-list .num { width: 28px; color: var(--stamp); }
+.rank-list .date { font-size: 12px; color: var(--ink-mute); }
 .rank-list .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank-msg { font-size: 14px; color: var(--ink-mute); padding: 12px 4px; }
 
@@ -226,6 +230,6 @@ button, input { font: inherit; }
 
 @media (max-width: 420px) {
   .app { padding: 0; align-items: stretch; }
-  .screen { border-radius: 0; border: 0; min-height: 100vh; box-shadow: none; padding: 24px 20px; }
+  .screen { border-radius: 0; border: 0; min-height: 100vh; min-height: 100dvh; box-shadow: none; padding: 24px 20px; }
   .game-top { margin: -24px -20px 0; padding: 16px 20px; border-radius: 0; }
 }

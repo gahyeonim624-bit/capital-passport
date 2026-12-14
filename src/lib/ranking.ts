@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 export interface ScoreRow {
+  id: number;
   nickname: string;
   score: number;
   created_at: string;
@@ -13,18 +14,25 @@ const client: SupabaseClient | null = url && key ? createClient(url, key) : null
 
 export const rankingEnabled = client !== null;
 
-/** 점수를 등록하고 내 순위(나보다 점수가 높은 기록 수 + 1)를 돌려준다. 실패 시 null. */
-export async function submitScore(nickname: string, score: number): Promise<{ rank: number } | null> {
+/**
+ * 점수를 등록하고 목록과 같은 기준의 순위를 돌려준다.
+ * 순위 = 나보다 점수가 높은 기록 + 같은 점수인데 먼저 기록한 기록 + 1. 실패 시 null.
+ */
+export async function submitScore(nickname: string, score: number): Promise<{ id: number; rank: number } | null> {
   if (!client) return null;
   try {
-    const { error } = await client.from('scores').insert({ nickname: nickname.trim(), score });
-    if (error) return null;
+    const { data: mine, error } = await client
+      .from('scores')
+      .insert({ nickname: nickname.trim(), score })
+      .select('id, created_at')
+      .single();
+    if (error || !mine) return null;
     const { count, error: countError } = await client
       .from('scores')
       .select('id', { count: 'exact', head: true })
-      .gt('score', score);
+      .or(`score.gt.${score},and(score.eq.${score},created_at.lt.${mine.created_at})`);
     if (countError || count === null) return null;
-    return { rank: count + 1 };
+    return { id: mine.id, rank: count + 1 };
   } catch {
     return null;
   }
@@ -36,7 +44,7 @@ export async function fetchTop(limit = 50): Promise<ScoreRow[] | null> {
   try {
     const { data, error } = await client
       .from('scores')
-      .select('nickname, score, created_at')
+      .select('id, nickname, score, created_at')
       .order('score', { ascending: false })
       .order('created_at', { ascending: true })
       .limit(limit);

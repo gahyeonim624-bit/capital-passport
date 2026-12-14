@@ -55,8 +55,8 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
   const onFormSubmit = (e: FormEvent) => { e.preventDefault(); submit(); };
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter') return;
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return; // 한글 조합 중 Enter는 무시
     e.preventDefault();
-    if (e.nativeEvent.isComposing) return; // 한글 조합 중 Enter는 무시
     submit();
   };
 
@@ -70,7 +70,8 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
     <main className="screen">
       <div className="game-top">
         <div className="game-score">
-          <span className="display" aria-label={`점수 ${state.score}`}>{state.score}</span>
+          <span className="sr-only">점수</span>
+          <span className="display">{state.score}</span>
           <span className="caps">STAMPS</span>
         </div>
         <Lives lives={state.lives} max={MAX_LIVES} />
@@ -121,7 +122,7 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
           ref={inputRef}
           className="field"
           value={input}
-          disabled={!asking}
+          readOnly={!asking}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}

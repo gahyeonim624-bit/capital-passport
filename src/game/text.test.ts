@@ -15,6 +15,7 @@ describe('normalize', () => {
     expect(normalize("N'Djamena")).toBe('ndjamena');
     expect(normalize('Washington, D.C.')).toBe('washingtondc');
     expect(normalize('Nukuʻalofa')).toBe('nukualofa');
+    expect(normalize('바티칸·시티')).toBe('바티칸시티');
   });
 });
 

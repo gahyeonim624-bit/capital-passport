@@ -4,10 +4,13 @@ import { fetchTop, rankingEnabled, type ScoreRow } from '../lib/ranking';
 interface Props {
   /** 바꾸면 목록을 다시 불러온다 (점수 등록 직후 등) */
   reloadKey?: number;
-  highlight?: { nickname: string; score: number };
+  /** 강조할 내 기록 id */
+  highlightId?: number;
 }
 
-export function RankingList({ reloadKey = 0, highlight }: Props) {
+const dateFmt = new Intl.DateTimeFormat('ko-KR', { month: 'numeric', day: 'numeric' });
+
+export function RankingList({ reloadKey = 0, highlightId }: Props) {
   const [rows, setRows] = useState<ScoreRow[] | null | 'loading'>('loading');
 
   useEffect(() => {
@@ -22,16 +25,15 @@ export function RankingList({ reloadKey = 0, highlight }: Props) {
   if (rows === null) return <p className="rank-msg">순위를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>;
   if (rows.length === 0) return <p className="rank-msg">아직 기록이 없어요. 첫 번째 여행자가 되어 보세요!</p>;
 
-  let marked = false;
   return (
     <ol className="rank-list">
       {rows.map((r, i) => {
-        const me = !marked && !!highlight && r.nickname === highlight.nickname && r.score === highlight.score;
-        if (me) marked = true;
+        const me = r.id === highlightId;
         return (
-          <li key={`${r.created_at}-${i}`} className={me ? 'me' : undefined}>
+          <li key={r.id} className={me ? 'me' : undefined}>
             <span className="num display">{i + 1}</span>
             <span className="name">{r.nickname}</span>
+            <span className="date">{dateFmt.format(new Date(r.created_at))}</span>
             <span className="display">{r.score}</span>
           </li>
         );
