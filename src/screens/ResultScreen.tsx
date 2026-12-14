@@ -27,7 +27,7 @@ export function ResultScreen({ nickname, score, onRestart, onHome }: Props) {
   }, [nickname, score]);
 
   return (
-    <main className="screen">
+    <main className="screen screen--list">
       <div className="result-head">
         <span className="display" style={{ fontSize: 26, color: 'var(--stamp)' }}>GAME OVER</span>
         <ScoreStamp score={score} />

@@ -2,7 +2,7 @@ import { RankingList } from './RankingList';
 
 export function RankingScreen({ onBack }: { onBack: () => void }) {
   return (
-    <main className="screen">
+    <main className="screen screen--list">
       <h1 className="rank-title display" style={{ fontSize: 28 }}>명예의 전당</h1>
       <RankingList />
       <div className="push-bottom">

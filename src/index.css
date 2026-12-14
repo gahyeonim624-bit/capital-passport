@@ -196,7 +196,10 @@ button, input { font: inherit; }
 .result-rank { font-size: 15px; color: var(--ink-soft); }
 
 .rank-title { margin: 4px 0 0; font-size: 20px; border-bottom: 1px dashed var(--dash); padding-bottom: 8px; }
-.rank-list { margin: 0; padding: 0; list-style: none; font-size: 15px; overflow-y: auto; max-height: 360px; }
+.rank-list { margin: 0; padding: 0; list-style: none; font-size: 15px; overflow-y: auto; }
+/* 랭킹이 있는 화면: 화면 높이를 고정하고 목록이 버튼 위까지 남은 공간을 채운 뒤 안에서 스크롤 */
+.screen--list { height: min(780px, calc(100vh - 48px)); }
+.screen--list .rank-list { flex: 1 1 0; min-height: 0; }
 .rank-list li { display: flex; align-items: center; gap: 14px; padding: 12px 24px; border-bottom: 1px solid var(--paper-line); }
 .rank-list .score { min-width: 36px; text-align: right; }
 .podium { border-radius: 10px; border-bottom: 0; margin-bottom: 6px; }
@@ -243,6 +246,7 @@ button, input { font: inherit; }
     border-radius: 0;
   }
   /* 종이 화면일 때는 스크롤 끝에서 보이는 바탕도 종이색 */
+  .screen--list { height: 100vh; height: 100dvh; }
   body:has(.screen:not(.screen--cover)) { background: var(--paper); }
   body:has(.screen--cover) { background: var(--cover); }
 }
