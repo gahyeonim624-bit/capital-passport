@@ -204,10 +204,29 @@ button, input { font: inherit; }
 
 .push-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 
-@media (max-width: 420px) {
+/* 휴대폰: 카드 없이 화면 전체를 채우고, 노치·홈바 영역까지 배경색으로 채운다 */
+@media (max-width: 600px) {
   .app { padding: 0; align-items: stretch; }
-  .screen { border-radius: 0; border: 0; min-height: 100vh; min-height: 100dvh; box-shadow: none; padding: 24px 20px; }
-  .game-top { margin: -24px -20px 0; padding: 16px 20px; border-radius: 0; }
+  .screen {
+    max-width: none;
+    border-radius: 0;
+    border: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-shadow: none;
+    padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
+      calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+  }
+  .game-top {
+    margin: calc(-24px - env(safe-area-inset-top)) calc(-20px - env(safe-area-inset-right)) 0
+      calc(-20px - env(safe-area-inset-left));
+    padding: calc(16px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 16px
+      calc(20px + env(safe-area-inset-left));
+    border-radius: 0;
+  }
+  /* 종이 화면일 때는 스크롤 끝에서 보이는 바탕도 종이색 */
+  body:has(.screen:not(.screen--cover)) { background: var(--paper); }
+  body:has(.screen--cover) { background: var(--cover); }
 }
 
 /* 게임 방법 팝업 */

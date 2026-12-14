@@ -25,7 +25,6 @@ function usedGlyphs(): Plugin {
       const chars = new Set<string>()
       for (let c = 0x20; c < 0x7f; c++) chars.add(String.fromCharCode(c))
       for (const file of walk('src')) {
-        this.addWatchFile(file)
         for (const ch of readFileSync(file, 'utf8')) if (ch.charCodeAt(0) >= 0x80) chars.add(ch)
       }
       return `export default ${JSON.stringify([...chars].join(''))}`
