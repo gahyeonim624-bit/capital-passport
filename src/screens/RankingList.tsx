@@ -39,7 +39,7 @@ export function RankingList({ reloadKey = 0, highlightName }: Props) {
             </span>
             <span className="name">{r.nickname}</span>
             <span className="date">{dateFmt.format(new Date(r.created_at))}</span>
-            <span className="display">{r.score}</span>
+            <span className="display score">{r.score}</span>
           </li>
         );
       })}
