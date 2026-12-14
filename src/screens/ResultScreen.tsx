@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { submitScore } from '../lib/ranking';
 import { RankingList } from './RankingList';
+import { ScoreStamp } from './Stamps';
 
 interface Props {
   nickname: string;
@@ -29,11 +30,7 @@ export function ResultScreen({ nickname, score, onRestart, onHome }: Props) {
     <main className="screen">
       <div className="result-head">
         <span className="display" style={{ fontSize: 26, color: 'var(--stamp)' }}>GAME OVER</span>
-        <div className="big-stamp">
-          <span className="sr-only">도장 {score}개</span>
-          <span className="display" aria-hidden="true">{score}</span>
-          <span aria-hidden="true">STAMPS</span>
-        </div>
+        <ScoreStamp score={score} />
         <span className="result-rank" role="status">
           {status.kind === 'saving' && '기록을 등록하는 중…'}
           {status.kind === 'saved' && <><b>{nickname}</b> 님은 전체 <b>{status.rank}위</b>예요</>}

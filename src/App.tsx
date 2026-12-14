@@ -3,6 +3,7 @@ import { GameScreen } from './screens/GameScreen';
 import { RankingScreen } from './screens/RankingScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { StartScreen } from './screens/StartScreen';
+import { StampDefs } from './screens/Stamps';
 
 type View =
   | { name: 'start' }
@@ -27,6 +28,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <StampDefs />
       {view.name === 'start' && (
         <StartScreen
           onStart={(n) => { setNickname(n); startGame(); }}

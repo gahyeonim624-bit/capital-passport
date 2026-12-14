@@ -4,6 +4,7 @@ import { MAX_LIVES, gameReducer, initialState } from '../game/reducer';
 import { toChoseong } from '../game/text';
 import type { Tier } from '../game/types';
 import { Lives } from './Icons';
+import { EntryStamp } from './Stamps';
 
 const TIER_LABEL: Record<Tier, string> = { 1: '쉬움', 2: '보통', 3: '어려움', 4: '매우 어려움' };
 const CORRECT_DELAY = 700;
@@ -89,15 +90,14 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
         <span style={{ fontSize: 14, color: 'var(--ink-soft)' }}>이 나라의 수도는?</span>
         {state.phase === 'correct' && (
           <div className="verdict verdict--ok">
-            <div className="verdict-mark"><span className="display">정답! 입국 허가</span><span>{capitalLabel}</span></div>
+            <EntryStamp ok />
+            <span className="verdict-answer">정답! {capitalLabel}</span>
           </div>
         )}
         {(state.phase === 'wrong' || state.phase === 'over') && (
           <div className="verdict verdict--bad">
-            <div className="verdict-mark">
-              <span className="display">{state.phase === 'over' ? 'GAME OVER' : '땡! 입국 거절'}</span>
-              <span>정답: {capitalLabel}</span>
-            </div>
+            <EntryStamp ok={false} />
+            <span className="verdict-answer">{state.phase === 'over' ? 'GAME OVER · ' : '땡! '}정답은 {capitalLabel}</span>
           </div>
         )}
       </section>
@@ -139,7 +139,7 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
           disabled={!asking || state.hintShown || state.hintsLeft <= 0}
           onClick={() => { dispatch({ type: 'hint' }); inputRef.current?.focus(); }}
         >
-          초성 힌트 ({state.hintsLeft})
+          초성 힌트 {state.hintsLeft}개 남음
         </button>
         <button type="button" className="btn btn--ghost" disabled={!asking} onClick={() => dispatch({ type: 'giveUp' })}>
           모르겠어요

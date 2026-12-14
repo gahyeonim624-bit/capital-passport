@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { HOWTO_SKIP_KEY, HowToDialog } from './HowToDialog';
 import { Globe } from './Icons';
 
 export const NICK_KEY = 'capital-quiz:nickname';
@@ -17,6 +18,7 @@ interface Props {
 export function StartScreen({ onStart, onRanking }: Props) {
   const [nickname, setNickname] = useState(() => localStorage.getItem(NICK_KEY) ?? '');
   const [error, setError] = useState('');
+  const [howto, setHowto] = useState(false);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -25,9 +27,9 @@ export function StartScreen({ onStart, onRanking }: Props) {
       setError(err);
       return;
     }
-    const n = nickname.trim();
-    localStorage.setItem(NICK_KEY, n);
-    onStart(n);
+    localStorage.setItem(NICK_KEY, nickname.trim());
+    if (localStorage.getItem(HOWTO_SKIP_KEY)) onStart(nickname.trim());
+    else setHowto(true);
   };
 
   return (
@@ -58,6 +60,7 @@ export function StartScreen({ onStart, onRanking }: Props) {
         <li>초성 힌트 3번 · 쉬운 나라부터 점점 어렵게</li>
         <li>정답은 한글·영어 모두 가능</li>
       </ul>
+      <HowToDialog open={howto} onConfirm={() => onStart(nickname.trim())} onCancel={() => setHowto(false)} />
     </main>
   );
 }
