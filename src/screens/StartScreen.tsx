@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { HOWTO_SKIP_KEY, HowToDialog } from './HowToDialog';
 import { claimNickname } from '../lib/ranking';
+import { Logo } from './Logo';
 
 export const NICK_KEY = 'capital-quiz:nickname';
 
@@ -49,6 +50,7 @@ export function StartScreen({ onStart, onRanking }: Props) {
   return (
     <main className="screen screen--cover">
       <div className="cover-head">
+        <Logo />
         <h1 className="display" style={{ fontSize: 52, lineHeight: 1.05 }}>수도 여권<br />퀴즈쇼</h1>
         <p>세 번 틀리기 전까지 몇 나라나 입국할 수 있을까?<br />수도를 맞히면 여권에 도장이 찍혀요</p>
       </div>
