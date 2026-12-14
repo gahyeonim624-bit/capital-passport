@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gameReducer, initialState, type GameState } from './reducer';
+import { MAX_HINTS, gameReducer, initialState, type GameState } from './reducer';
 import type { Country, Tier } from './types';
 
 const mk = (code: string, cap: string, tier: Tier): Country => ({
@@ -36,7 +36,7 @@ describe('gameReducer', () => {
   });
   it('hint uses one and shows; second hint on same question ignored', () => {
     const h = gameReducer(start(), { type: 'hint' });
-    expect(h).toMatchObject({ hintsLeft: 2, hintShown: true });
+    expect(h).toMatchObject({ hintsLeft: MAX_HINTS - 1, hintShown: true });
     expect(gameReducer(h, { type: 'hint' })).toBe(h);
   });
   it('no hints left means hint is ignored', () => {
@@ -53,7 +53,7 @@ describe('gameReducer', () => {
     let s = gameReducer(start(), { type: 'hint' });
     s = gameReducer(s, { type: 'submit', input: answer(s) });
     const n = gameReducer(s, { type: 'next' });
-    expect(n).toMatchObject({ index: 1, hintShown: false, phase: 'asking', hintsLeft: 2, score: 1 });
+    expect(n).toMatchObject({ index: 1, hintShown: false, phase: 'asking', hintsLeft: MAX_HINTS - 1, score: 1 });
   });
   it('next is ignored while asking or over', () => {
     const s = start();
