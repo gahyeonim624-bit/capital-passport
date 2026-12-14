@@ -69,11 +69,6 @@ export function StartScreen({ onStart, onRanking }: Props) {
         <button type="submit" className="btn btn--quiz" disabled={checking}>{checking ? '닉네임 확인 중…' : '도전 시작'}</button>
         <button type="button" className="btn btn--link" onClick={onRanking}>여행자 순위 보기</button>
       </form>
-      <ul className="cover-rules">
-        <li>목숨 3개 · 3번 틀리면 여행 끝</li>
-        <li>초성 힌트 3번 · 쉬운 나라부터 점점 어렵게</li>
-        <li>정답은 한글·영어 모두 가능</li>
-      </ul>
       <HowToDialog open={howto} onConfirm={() => onStart(nickname.trim())} onCancel={() => setHowto(false)} />
     </main>
   );
