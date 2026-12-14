@@ -11,7 +11,8 @@ export interface GameState {
   score: number;
   lives: number;
   hintsLeft: number;
-  hintShown: boolean;
+  /** 0: 힌트 없음, 1: 초성, 2: 첫 글자 + 초성 */
+  hintLevel: 0 | 1 | 2;
   phase: 'asking' | 'correct' | 'wrong' | 'over';
   lastAnswer?: string;
 }
@@ -29,7 +30,7 @@ export function initialState(countries: Country[], rand?: () => number): GameSta
     score: 0,
     lives: MAX_LIVES,
     hintsLeft: MAX_HINTS,
-    hintShown: false,
+    hintLevel: 0,
     phase: 'asking',
   };
 }
@@ -51,11 +52,11 @@ export function gameReducer(s: GameState, a: Action): GameState {
     case 'giveUp':
       return s.phase === 'asking' ? miss(s, '') : s;
     case 'hint':
-      if (s.phase !== 'asking' || s.hintShown || s.hintsLeft <= 0) return s;
-      return { ...s, hintsLeft: s.hintsLeft - 1, hintShown: true };
+      if (s.phase !== 'asking' || s.hintLevel >= 2 || s.hintsLeft <= 0) return s;
+      return { ...s, hintsLeft: s.hintsLeft - 1, hintLevel: s.hintLevel === 0 ? 1 : 2 };
     case 'next': {
       if (s.phase !== 'correct' && s.phase !== 'wrong') return s;
-      const base = { ...s, hintShown: false, phase: 'asking' as const, lastAnswer: undefined };
+      const base = { ...s, hintLevel: 0 as const, phase: 'asking' as const, lastAnswer: undefined };
       if (s.index + 1 >= s.deck.length) {
         return { ...base, deck: reshuffle(s.deck), index: 0 };
       }

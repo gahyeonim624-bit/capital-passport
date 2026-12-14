@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { COUNTRIES } from '../game/countries';
 import { MAX_LIVES, gameReducer, initialState } from '../game/reducer';
-import { toChoseong } from '../game/text';
+import { firstLetterHint, toChoseong } from '../game/text';
 import type { Tier } from '../game/types';
 import { Lives } from './Icons';
 import { EntryStamp } from './Stamps';
@@ -65,7 +65,7 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
   const misses = MAX_LIVES - state.lives;
   const number = state.score + misses + (asking ? 1 : 0);
   const capitalLabel = `${country.capitalKo[0]} (${country.capitalEn[0]})`;
-  const hint = toChoseong(country.capitalKo[0]);
+  const hint = state.hintLevel === 2 ? firstLetterHint(country.capitalKo[0]) : toChoseong(country.capitalKo[0]);
 
   return (
     <main className="screen">
@@ -103,13 +103,13 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
       </section>
 
       <div className="tiles" aria-live="polite">
-        {state.hintShown && asking && (
+        {state.hintLevel > 0 && asking && (
           <>
-            <span className="sr-only">초성 힌트 {hint}</span>
+            <span className="sr-only">{state.hintLevel === 2 ? '첫 글자 힌트' : '초성 힌트'} {hint}</span>
             {Array.from(hint).map((ch, i) =>
               ch === ' '
                 ? <span key={i} className="tile tile--gap" aria-hidden="true" />
-                : <span key={i} className="tile" aria-hidden="true" style={{ animationDelay: `${i * 80}ms` }}>{ch}</span>,
+                : <span key={`${state.hintLevel}-${i}`} className={state.hintLevel === 2 && i === 0 ? 'tile tile--open' : 'tile'} aria-hidden="true" style={{ animationDelay: state.hintLevel === 2 ? '0ms' : `${i * 80}ms` }}>{ch}</span>,
             )}
           </>
         )}
@@ -136,10 +136,10 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
         <button
           type="button"
           className="btn btn--outline"
-          disabled={!asking || state.hintShown || state.hintsLeft <= 0}
+          disabled={!asking || state.hintLevel >= 2 || state.hintsLeft <= 0}
           onClick={() => { dispatch({ type: 'hint' }); inputRef.current?.focus(); }}
         >
-          초성 힌트 {state.hintsLeft}개 남음
+          {['초성 힌트', '첫 글자 보기', '힌트'][state.hintLevel]} {state.hintsLeft}개 남음
         </button>
         <button type="button" className="btn btn--ghost" disabled={!asking} onClick={() => dispatch({ type: 'giveUp' })}>
           모르겠어요

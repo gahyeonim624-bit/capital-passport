@@ -26,6 +26,12 @@ export function toChoseong(s: string): string {
     .join('');
 }
 
+/** 첫 글자는 그대로, 나머지는 초성으로 (예: 캔버라 → 캔ㅂㄹ) */
+export function firstLetterHint(s: string): string {
+  const [first, ...rest] = Array.from(s);
+  return (first ?? '') + toChoseong(rest.join(''));
+}
+
 export function isCorrect(input: string, country: Country): boolean {
   const answer = normalize(input);
   if (!answer) return false;

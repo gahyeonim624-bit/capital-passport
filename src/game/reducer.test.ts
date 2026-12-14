@@ -12,7 +12,7 @@ const answer = (s: GameState) => s.deck[s.index].capitalKo[0];
 describe('gameReducer', () => {
   it('starts with 3 lives, 5 hints, score 0, asking', () => {
     const s = start();
-    expect(s).toMatchObject({ score: 0, lives: 3, hintsLeft: 5, hintShown: false, phase: 'asking', index: 0 });
+    expect(s).toMatchObject({ score: 0, lives: 3, hintsLeft: 5, hintLevel: 0, phase: 'asking', index: 0 });
   });
   it('correct answer increments score', () => {
     const s = start();
@@ -34,10 +34,16 @@ describe('gameReducer', () => {
     const s = { ...start(), lives: 1 };
     expect(gameReducer(s, { type: 'submit', input: '틀림' })).toMatchObject({ lives: 0, phase: 'over' });
   });
-  it('hint uses one and shows; second hint on same question ignored', () => {
-    const h = gameReducer(start(), { type: 'hint' });
-    expect(h).toMatchObject({ hintsLeft: MAX_HINTS - 1, hintShown: true });
-    expect(gameReducer(h, { type: 'hint' })).toBe(h);
+  it('first hint shows choseong (level 1), second shows first letter (level 2), third ignored', () => {
+    const h1 = gameReducer(start(), { type: 'hint' });
+    expect(h1).toMatchObject({ hintsLeft: MAX_HINTS - 1, hintLevel: 1 });
+    const h2 = gameReducer(h1, { type: 'hint' });
+    expect(h2).toMatchObject({ hintsLeft: MAX_HINTS - 2, hintLevel: 2 });
+    expect(gameReducer(h2, { type: 'hint' })).toBe(h2);
+  });
+  it('first-letter hint needs a hint left', () => {
+    const h1 = { ...gameReducer(start(), { type: 'hint' }), hintsLeft: 0 };
+    expect(gameReducer(h1, { type: 'hint' })).toBe(h1);
   });
   it('no hints left means hint is ignored', () => {
     const s = { ...start(), hintsLeft: 0 };
@@ -53,7 +59,7 @@ describe('gameReducer', () => {
     let s = gameReducer(start(), { type: 'hint' });
     s = gameReducer(s, { type: 'submit', input: answer(s) });
     const n = gameReducer(s, { type: 'next' });
-    expect(n).toMatchObject({ index: 1, hintShown: false, phase: 'asking', hintsLeft: MAX_HINTS - 1, score: 1 });
+    expect(n).toMatchObject({ index: 1, hintLevel: 0, phase: 'asking', hintsLeft: MAX_HINTS - 1, score: 1 });
   });
   it('next is ignored while asking or over', () => {
     const s = start();

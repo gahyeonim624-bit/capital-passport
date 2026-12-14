@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCorrect, normalize, toChoseong } from './text';
+import { firstLetterHint, isCorrect, normalize, toChoseong } from './text';
 import type { Country } from './types';
 
 const ukraine: Country = {
@@ -24,6 +24,14 @@ describe('toChoseong', () => {
     expect(toChoseong('서울')).toBe('ㅅㅇ');
     expect(toChoseong('부에노스 아이레스')).toBe('ㅂㅇㄴㅅ ㅇㅇㄹㅅ');
     expect(toChoseong('까라까스')).toBe('ㄲㄹㄲㅅ');
+  });
+});
+
+describe('firstLetterHint', () => {
+  it('reveals the first syllable and keeps the rest as choseong', () => {
+    expect(firstLetterHint('캔버라')).toBe('캔ㅂㄹ');
+    expect(firstLetterHint('부에노스 아이레스')).toBe('부ㅇㄴㅅ ㅇㅇㄹㅅ');
+    expect(firstLetterHint('빈')).toBe('빈');
   });
 });
 
