@@ -57,7 +57,7 @@ export function StartScreen({ onStart, onRanking }: Props) {
       <div className="cover-head">
         <Logo />
         <h1 className="display" style={{ fontSize: 52, lineHeight: 1.05 }}>수도 여권<br />퀴즈쇼</h1>
-        <p>세 번 틀리기 전까지 몇 나라나 입국할 수 있을까?<br />정답을 맞히면 여권에 도장이 찍혀요</p>
+        <p>정답을 맞히면 여권에 도장이 찍혀요</p>
       </div>
       <form className="cover-form" onSubmit={submit} noValidate>
         <ModeSwitch value={mode} onChange={pickMode} withDesc label="게임 선택" />
