@@ -14,6 +14,7 @@ function Flag({ code, name }: { code: string; name: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   return (
+    <div className="flag-box">
     <img
       className="flag"
       src={`https://flagcdn.com/w320/${code}.png`}
@@ -22,6 +23,7 @@ function Flag({ code, name }: { code: string; name: string }) {
       height={133}
       onError={() => setFailed(true)}
     />
+    </div>
   );
 }
 

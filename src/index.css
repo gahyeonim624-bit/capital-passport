@@ -139,11 +139,13 @@ button, input { font: inherit; }
   border-radius: 14px;
   text-align: center;
 }
+/* 국기는 나라마다 비율이 달라서(네팔·스위스·카타르 등) 자르지 않고 원래 비율로 맞춘다 */
+.flag-box { height: 146px; width: 100%; display: flex; align-items: center; justify-content: center; }
 .flag {
-  width: 200px;
-  max-width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
+  width: auto;
+  height: auto;
+  max-width: min(232px, 100%);
+  max-height: 146px;
   border: 6px solid #fff;
   box-shadow: 0 2px 6px rgba(42, 36, 24, 0.2);
   background: #fff;
