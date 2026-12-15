@@ -221,7 +221,55 @@ const MULTI: Record<string, string[]> = {
   sz: ['음바바네', '로밤바'], // 행정 수도 · 왕실·입법 수도
 };
 
-export const COUNTRIES: Country[] = ROWS.map(([code, nameKo, nameEn, ko, en, tier]) => ({
+// 나라 맞히기에서 함께 인정하는 다른 이름 (옛 이름·줄임말·흔한 영어 이름)
+const NAME_ALIASES: Record<string, string[]> = {
+  kr: ['한국', '남한', 'Korea', 'Republic of Korea'],
+  kp: ['조선', '조선민주주의인민공화국', 'DPRK', 'Korea DPR'],
+  us: ['미합중국', 'USA', 'US', 'America', 'United States of America'],
+  gb: ['UK', 'Britain', 'Great Britain', 'England', '잉글랜드', '그레이트브리튼'],
+  au: ['호주'],
+  tr: ['터키', 'Turkey', 'Turkiye'],
+  cn: ['중화인민공화국', "People's Republic of China"],
+  tw: ['중화민국', 'Republic of China', 'Chinese Taipei'],
+  ru: ['러시아 연방', 'Russian Federation'],
+  nl: ['홀란드', 'Holland'],
+  cz: ['체코 공화국', 'Czech Republic', 'Czech'],
+  ae: ['UAE', '아랍 에미리트'],
+  za: ['남아공', '남아프리카'],
+  ci: ['아이보리코스트', 'Ivory Coast', "Cote d'Ivoire"],
+  cd: ['민주콩고', '콩고 민주 공화국', 'DRC', 'Congo-Kinshasa', 'Democratic Republic of the Congo'],
+  cg: ['콩고', 'Congo', 'Congo-Brazzaville'],
+  cf: ['중앙아프리카', 'CAR'],
+  mk: ['마케도니아', 'Macedonia'],
+  sz: ['스와질란드', 'Swaziland'],
+  mm: ['버마', 'Burma'],
+  tl: ['티모르레스테', 'East Timor'],
+  cv: ['케이프베르데', 'Cape Verde'],
+  ge: ['그루지야'],
+  va: ['바티칸 시국', 'Vatican', 'Holy See'],
+  fm: ['미크로네시아 연방', 'Federated States of Micronesia'],
+  do: ['도미니카공화국'],
+  dm: ['도미니카연방'],
+  bo: ['Bolivia'],
+  la: ['라오'],
+  ba: ['보스니아', 'Bosnia'],
+  tt: ['트리니다드토바고', 'Trinidad'],
+  ag: ['앤티가바부다', 'Antigua'],
+  kn: ['세인트키츠네비스', 'St Kitts and Nevis', 'Saint Kitts'],
+  vc: ['세인트빈센트', 'St Vincent'],
+  lc: ['St Lucia'],
+  st: ['상투메프린시페', 'Sao Tome and Principe'],
+  gq: ['적도기니'],
+  ss: ['남수단공화국'],
+};
+
+// 국기만으로는 구분이 거의 불가능한 나라끼리는 서로의 이름도 정답으로 인정
+const FLAG_TWINS: [string, string][] = [
+  ['td', 'ro'], // 차드 · 루마니아
+  ['id', 'mc'], // 인도네시아 · 모나코
+];
+
+const BASE: Country[] = ROWS.map(([code, nameKo, nameEn, ko, en, tier]) => ({
   code,
   nameKo,
   nameEn,
@@ -229,4 +277,14 @@ export const COUNTRIES: Country[] = ROWS.map(([code, nameKo, nameEn, ko, en, tie
   capitalEn: en.split('|'),
   tier,
   ...(MULTI[code] ? { multi: MULTI[code] } : {}),
+}));
+
+const ownNames = (c: Country) => [c.nameKo, c.nameEn, ...(NAME_ALIASES[c.code] ?? [])];
+const byCode = new Map(BASE.map((c) => [c.code, c]));
+const twinOf = (code: string) =>
+  FLAG_TWINS.flatMap(([a, b]) => (a === code ? [b] : b === code ? [a] : []));
+
+export const COUNTRIES: Country[] = BASE.map((c) => ({
+  ...c,
+  nameAnswers: [...ownNames(c), ...twinOf(c.code).flatMap((t) => ownNames(byCode.get(t)!))],
 }));

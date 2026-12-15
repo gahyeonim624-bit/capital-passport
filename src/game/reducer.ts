@@ -1,11 +1,12 @@
 import { buildDeck, reshuffle } from './deck';
 import { isCorrect } from './text';
-import type { Country } from './types';
+import type { Country, Mode } from './types';
 
 export const MAX_LIVES = 3;
 export const MAX_HINTS = 7;
 
 export interface GameState {
+  mode: Mode;
   deck: Country[];
   index: number;
   score: number;
@@ -23,8 +24,9 @@ export type Action =
   | { type: 'hint' }
   | { type: 'next' };
 
-export function initialState(countries: Country[], rand?: () => number): GameState {
+export function initialState(countries: Country[], rand?: () => number, mode: Mode = 'capital'): GameState {
   return {
+    mode,
     deck: buildDeck(countries, rand),
     index: 0,
     score: 0,
@@ -44,7 +46,7 @@ export function gameReducer(s: GameState, a: Action): GameState {
   switch (a.type) {
     case 'submit': {
       if (s.phase !== 'asking' || !a.input.trim()) return s;
-      if (isCorrect(a.input, s.deck[s.index])) {
+      if (isCorrect(a.input, s.deck[s.index], s.mode)) {
         return { ...s, score: s.score + 1, lastAnswer: a.input, phase: 'correct' };
       }
       return miss(s, a.input);

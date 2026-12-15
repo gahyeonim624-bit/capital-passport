@@ -4,6 +4,8 @@ import { RankingScreen } from './screens/RankingScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { StartScreen } from './screens/StartScreen';
 import { StampDefs } from './screens/Stamps';
+import { loadMode } from './game/modes';
+import type { Mode } from './game/types';
 
 type View =
   | { name: 'start' }
@@ -15,6 +17,7 @@ export default function App() {
   const [view, setView] = useState<View>({ name: 'start' });
   const [nickname, setNickname] = useState('');
   const [round, setRound] = useState(0);
+  const [mode, setMode] = useState<Mode>(loadMode);
 
   const startGame = useCallback(() => {
     const next = round + 1;
@@ -31,16 +34,17 @@ export default function App() {
       <StampDefs />
       {view.name === 'start' && (
         <StartScreen
-          onStart={(n) => { setNickname(n); startGame(); }}
+          onStart={(n, m) => { setNickname(n); setMode(m); startGame(); }}
           onRanking={() => setView({ name: 'ranking' })}
         />
       )}
-      {view.name === 'ranking' && <RankingScreen onBack={() => setView({ name: 'start' })} />}
-      {view.name === 'game' && <GameScreen key={view.round} onOver={onOver} />}
+      {view.name === 'ranking' && <RankingScreen initialMode={mode} onBack={() => setView({ name: 'start' })} />}
+      {view.name === 'game' && <GameScreen key={view.round} mode={mode} onOver={onOver} />}
       {view.name === 'result' && (
         <ResultScreen
           key={view.round}
           nickname={nickname}
+          mode={mode}
           score={view.score}
           onRestart={startGame}
           onHome={() => setView({ name: 'start' })}

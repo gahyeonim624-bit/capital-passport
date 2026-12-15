@@ -82,3 +82,16 @@ describe('gameReducer', () => {
     expect(s.score).toBe(2);
   });
 });
+
+describe('country mode', () => {
+  it('judges answers against the country name', () => {
+    const s = initialState(list, undefined, 'country');
+    expect(s.mode).toBe('country');
+    const c = s.deck[s.index];
+    expect(gameReducer(s, { type: 'submit', input: c.capitalKo[0] })).toMatchObject({ phase: 'wrong' });
+    expect(gameReducer(s, { type: 'submit', input: c.nameKo })).toMatchObject({ phase: 'correct', score: 1 });
+  });
+  it('defaults to capital mode', () => {
+    expect(initialState(list).mode).toBe('capital');
+  });
+});

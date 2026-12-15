@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { Mode } from '../game/types';
 
 export interface ScoreRow {
   id: number;
@@ -53,11 +54,11 @@ export interface SubmitResult {
 }
 
 /** 점수를 등록한다. 닉네임마다 최고 기록 하나만 남는다. 실패 시 null. */
-export async function submitScore(nickname: string, score: number): Promise<SubmitResult | null> {
+export async function submitScore(nickname: string, score: number, mode: Mode): Promise<SubmitResult | null> {
   if (!client) return null;
   try {
     const { data, error } = await client
-      .rpc('submit_score', { p_nickname: nickname.trim(), p_token: getPlayerToken(), p_score: score })
+      .rpc('submit_score', { p_nickname: nickname.trim(), p_token: getPlayerToken(), p_score: score, p_mode: mode })
       .single<{ best: number; rank: number; improved: boolean }>();
     if (error || !data) return null;
     return { best: data.best, rank: Number(data.rank), improved: data.improved };
@@ -67,12 +68,13 @@ export async function submitScore(nickname: string, score: number): Promise<Subm
 }
 
 /** 상위 기록 조회. 점수 내림차순, 같으면 먼저 기록한 사람이 위. 실패 시 null. */
-export async function fetchTop(limit = 50): Promise<ScoreRow[] | null> {
+export async function fetchTop(mode: Mode, limit = 50): Promise<ScoreRow[] | null> {
   if (!client) return null;
   try {
     const { data, error } = await client
       .from('scores')
       .select('id, nickname, score, created_at')
+      .eq('mode', mode)
       .order('score', { ascending: false })
       .order('created_at', { ascending: true })
       .limit(limit);

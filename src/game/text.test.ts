@@ -48,3 +48,19 @@ describe('isCorrect', () => {
     expect(isCorrect('모스크바', ukraine)).toBe(false);
   });
 });
+
+describe('isCorrect in country mode', () => {
+  const au: Country = {
+    code: 'au', nameKo: '오스트레일리아', nameEn: 'Australia', capitalKo: ['캔버라'], capitalEn: ['Canberra'], tier: 1,
+    nameAnswers: ['오스트레일리아', '호주', 'Australia'],
+  };
+  it('accepts any listed country name, not the capital', () => {
+    for (const a of ['호주', '오스트레일리아', 'australia ']) expect(isCorrect(a, au, 'country'), a).toBe(true);
+    expect(isCorrect('캔버라', au, 'country')).toBe(false);
+  });
+  it('falls back to korean/english name without nameAnswers', () => {
+    const { nameAnswers: _omit, ...plain } = au;
+    expect(isCorrect('Australia', plain, 'country')).toBe(true);
+    expect(isCorrect('호주', plain, 'country')).toBe(false);
+  });
+});

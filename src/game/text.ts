@@ -1,4 +1,4 @@
-import type { Country } from './types';
+import type { Country, Mode } from './types';
 
 const CHOSEONG = [
   'ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ',
@@ -32,10 +32,19 @@ export function firstLetterHint(s: string): string {
   return (first ?? '') + toChoseong(rest.join(''));
 }
 
-export function isCorrect(input: string, country: Country): boolean {
+/** 모드별 정답 후보 */
+export function answersFor(country: Country, mode: Mode): string[] {
+  if (mode === 'country') return country.nameAnswers ?? [country.nameKo, country.nameEn];
+  return [...country.capitalKo, ...country.capitalEn];
+}
+
+/** 모드별 힌트·정답 공개에 쓰는 대표 한글 이름 */
+export function hintSource(country: Country, mode: Mode): string {
+  return mode === 'country' ? country.nameKo : country.capitalKo[0];
+}
+
+export function isCorrect(input: string, country: Country, mode: Mode = 'capital'): boolean {
   const answer = normalize(input);
   if (!answer) return false;
-  return [...country.capitalKo, ...country.capitalEn].some(
-    (c) => normalize(c) === answer,
-  );
+  return answersFor(country, mode).some((c) => normalize(c) === answer);
 }

@@ -35,4 +35,44 @@ describe('COUNTRIES', () => {
     const nl = COUNTRIES.find((c) => c.code === 'nl')!;
     for (const a of ['헤이그', 'The Hague', 'Den Haag', 'hague', '암스테르담']) expect(isCorrect(a, nl), a).toBe(true);
   });
+  it('accepts common alternative country names in country mode', () => {
+    const by = (code: string) => COUNTRIES.find((x) => x.code === code)!;
+    const cases: [string, string[]][] = [
+      ['kr', ['대한민국', '한국', 'South Korea', 'Korea']],
+      ['us', ['미국', 'USA', 'America', 'United States']],
+      ['tr', ['튀르키예', '터키', 'Turkey', 'Türkiye']],
+      ['au', ['호주', '오스트레일리아']],
+      ['gb', ['영국', 'UK', 'Britain']],
+      ['ci', ['코트디부아르', 'Ivory Coast']],
+    ];
+    for (const [code, answers] of cases) for (const a of answers) expect(isCorrect(a, by(code), 'country'), `${code} ${a}`).toBe(true);
+  });
+  it('accepts both names for near-identical flags', () => {
+    const by = (code: string) => COUNTRIES.find((x) => x.code === code)!;
+    expect(isCorrect('루마니아', by('td'), 'country')).toBe(true);
+    expect(isCorrect('차드', by('ro'), 'country')).toBe(true);
+    expect(isCorrect('모나코', by('id'), 'country')).toBe(true);
+    expect(isCorrect('인도네시아', by('mc'), 'country')).toBe(true);
+    expect(isCorrect('프랑스', by('ro'), 'country')).toBe(false);
+  });
+  it('every country has nameAnswers including its own names', () => {
+    COUNTRIES.forEach((x) => {
+      expect(x.nameAnswers, x.nameEn).toContain(x.nameKo);
+      expect(x.nameAnswers, x.nameEn).toContain(x.nameEn);
+    });
+  });
+  it('no accepted country name points to two different countries (except flag twins)', () => {
+    const twins = new Set(['td', 'ro', 'id', 'mc']);
+    const owner = new Map<string, string>();
+    for (const c of COUNTRIES) {
+      for (const n of c.nameAnswers!) {
+        const key = normalize(n);
+        const prev = owner.get(key);
+        if (prev && prev !== c.code && !(twins.has(prev) && twins.has(c.code))) {
+          throw new Error(`"${n}" is accepted for both ${prev} and ${c.code}`);
+        }
+        owner.set(key, c.code);
+      }
+    }
+  });
 });

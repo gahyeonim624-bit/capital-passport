@@ -1,7 +1,8 @@
 import { useEffect, useReducer, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { COUNTRIES } from '../game/countries';
 import { MAX_LIVES, gameReducer, initialState } from '../game/reducer';
-import { firstLetterHint, toChoseong } from '../game/text';
+import { firstLetterHint, hintSource, toChoseong } from '../game/text';
+import type { Mode } from '../game/types';
 import type { Tier } from '../game/types';
 import { Lives } from './Icons';
 import { EntryStamp } from './Stamps';
@@ -27,8 +28,8 @@ function Flag({ code, name }: { code: string; name: string }) {
   );
 }
 
-export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
-  const [state, dispatch] = useReducer(gameReducer, COUNTRIES, (c) => initialState(c));
+export function GameScreen({ mode, onOver }: { mode: Mode; onOver: (score: number) => void }) {
+  const [state, dispatch] = useReducer(gameReducer, COUNTRIES, (c) => initialState(c, undefined, mode));
   const [input, setInput] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const country = state.deck[state.index];
@@ -66,10 +67,13 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
   const asking = state.phase === 'asking';
   const misses = MAX_LIVES - state.lives;
   const number = state.score + misses + (asking ? 1 : 0);
-  const capitalLabel = country.multi
+  const capitalLabel = mode === 'country'
+    ? `${country.nameKo} (${country.nameEn})`
+    : country.multi
     ? country.multi.join(' · ')
     : `${country.capitalKo[0]} (${country.capitalEn[0]})`;
-  const hint = state.hintLevel === 2 ? firstLetterHint(country.capitalKo[0]) : toChoseong(country.capitalKo[0]);
+  const hintBase = hintSource(country, mode);
+  const hint = state.hintLevel === 2 ? firstLetterHint(hintBase) : toChoseong(hintBase);
 
   return (
     <main className="screen">
@@ -89,9 +93,15 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
 
       <section className="visa" aria-live="polite">
         <span className="caps">VISA No. {String(number).padStart(3, '0')}</span>
-        <Flag key={country.code} code={country.code} name={country.nameKo} />
-        <span className="country display">{country.nameKo}</span>
-        {country.multi ? (
+        <Flag key={country.code} code={country.code} name={mode === 'country' ? '이 나라' : country.nameKo} />
+        {mode === 'country' ? (
+          <span className="country display">이 국기는 어느 나라?</span>
+        ) : (
+          <span className="country display">{country.nameKo}</span>
+        )}
+        {mode === 'country' ? (
+          <span style={{ fontSize: 14, color: 'var(--ink-soft)' }}>나라 이름을 입력하세요</span>
+        ) : country.multi ? (
           <span className="multi-badge">수도 {country.multi.length}곳 · 하나만 맞혀도 정답</span>
         ) : (
           <span style={{ fontSize: 14, color: 'var(--ink-soft)' }}>이 나라의 수도는?</span>
@@ -124,7 +134,7 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
       </div>
 
       <form className="answer-form" onSubmit={onFormSubmit}>
-        <label htmlFor="answer" className="sr-only">수도 입력 (한글/영어)</label>
+        <label htmlFor="answer" className="sr-only">{mode === 'country' ? '나라 이름 입력' : '수도 입력'} (한글/영어)</label>
         <input
           id="answer"
           ref={inputRef}
@@ -134,7 +144,7 @@ export function GameScreen({ onOver }: { onOver: (score: number) => void }) {
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          placeholder="정답 입력 (한글/영어)"
+          placeholder={mode === 'country' ? '나라 이름 (한글/영어)' : '수도 이름 (한글/영어)'}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}
         />

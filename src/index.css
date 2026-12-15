@@ -275,3 +275,21 @@ button, input { font: inherit; }
 .howto-steps b { color: var(--cover); }
 .howto-skip { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-soft); cursor: pointer; }
 .howto-skip input { width: 18px; height: 18px; accent-color: var(--cover); }
+
+/* 게임 모드 전환 */
+.mode-switch { display: flex; gap: 6px; padding: 5px; border-radius: 14px; }
+.mode-switch--cover { background: rgba(255, 255, 255, 0.08); margin-bottom: 10px; }
+.mode-switch--paper { background: rgba(27, 43, 87, 0.07); }
+.mode-opt {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 48px; padding: 8px 6px; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+  color: inherit; transition: background 0.15s ease, color 0.15s ease;
+}
+.mode-switch--cover .mode-opt { color: #c9cfe0; }
+.mode-switch--paper .mode-opt { color: var(--ink-soft); }
+.mode-name { font-family: 'Black Han Sans', sans-serif; font-size: 18px; }
+.mode-desc { font-size: 12px; opacity: 0.85; }
+.mode-switch--cover .mode-opt.is-on { background: var(--quiz); color: var(--cover-dark); }
+.mode-switch--paper .mode-opt.is-on { background: var(--cover); color: var(--gold-light); }
+.mode-opt:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.rank-mode { font-family: 'Noto Sans KR', sans-serif; font-size: 13px; font-weight: 700; color: var(--ink-mute); margin-left: 6px; }
